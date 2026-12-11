@@ -3,10 +3,6 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Version tag, e.g. 1.0.0 (release will be named v1.0.0)"
-        required: true
-        type: string
       changelog_base64:
         description: "Base64-encoded changelog (used as the release body)"
         required: true
@@ -47,9 +43,14 @@ jobs:
             rust_targets: x86_64-apple-darwin
 
     steps:
+      - name: Require a tag
+        if: github.ref_type != 'tag'
+        shell: bash
+        run: |
+          echo "Run this workflow from a tag (e.g. 1.0.0), not a branch." >&2
+          exit 1
+
       - uses: actions/checkout@v4
-        with:
-          ref: main
 
       - name: Decode changelog
         id: changelog
@@ -95,9 +96,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: bun tauri
-          tagName: ${{ inputs.tag }}
-          commitish: main
-          releaseName: v${{ inputs.tag }}
+          tagName: ${{ github.ref_name }}
+          releaseName: v${{ github.ref_name }}
           releaseBody: ${{ steps.changelog.outputs.body }}
           releaseDraft: true
           prerelease: false
