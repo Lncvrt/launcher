@@ -15,17 +15,19 @@ jobs:
       matrix:
         include:
           - name: Linux x64
-            os: ubuntu
+            os: ubuntu-latest
             args: ""
           - name: Linux arm64
-            os: ubuntu-arm
+            os: ubuntu-24.04-arm
             args: ""
           - name: Windows x64
             os: windows-latest
-            args: ""
+            args: --target x86_64-pc-windows-msvc
+            rust_targets: x86_64-pc-windows-msvc
           - name: Windows arm64
-            os: windows-arm
-            args: ""
+            os: windows-latest
+            args: --target aarch64-pc-windows-msvc
+            rust_targets: aarch64-pc-windows-msvc
           - name: macOS arm64
             os: macos-latest
             args: --target aarch64-apple-darwin
@@ -48,10 +50,7 @@ jobs:
             librsvg2-dev \
             patchelf
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
+      - uses: oven-sh/setup-bun@v2
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -63,10 +62,12 @@ jobs:
           key: ${{ matrix.name }}
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
+      # No tagName/releaseId set, so tauri-action only builds and does not upload anything
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tauriScript: bunx tauri
           args: ${{ matrix.args }}
