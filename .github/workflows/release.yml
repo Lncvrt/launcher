@@ -18,7 +18,7 @@ jobs:
             os: ubuntu-latest
             args: ""
           - name: Linux arm64
-            os: ubuntu-24.04-arm
+            os: ubuntu-arm
             args: ""
           - name: Windows x64
             os: windows-latest
@@ -45,7 +45,7 @@ jobs:
           echo "Run this workflow from a tag (e.g. 1.0.0), not a branch." >&2
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Extract changelog for this version
         id: changelog
@@ -104,7 +104,7 @@ jobs:
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
 
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
